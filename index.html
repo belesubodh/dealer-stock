@@ -1,13 +1,161 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Dealer stock portal</title>
-<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&display=swap">
 <style>
-body{margin:0;min-height:100vh;display:grid;place-items:center;background:#b90f2a;color:#fff;font:500 18px/1.5 system-ui,sans-serif;text-align:center}
-main{padding:24px;max-width:480px}h1{font-size:40px;line-height:1.1;margin:0 0 12px}p{margin:0 0 24px}
-[hidden]{display:none!important}a{display:inline-block;padding:14px 28px;border-radius:6px;background:#fff;color:#17181b;font-weight:700;text-decoration:none}a:focus-visible{outline:3px solid #17181b;outline-offset:3px}
-</style></head><body><main><h1>Dealer stock portal</h1><p id="text">See stock across the dealer network. Keep your dealer code ready.</p><a id="go" hidden>Open the portal</a></main>
-<script>
-const LINK = "https://script.google.com/macros/s/AKfycbyKPxUMEqE2haZbmW_57dOP5arIWA-X2s0OvrTc-MtWi0yYiV4WnwAAqGwzraLNHkXOrQ/exec";
-if (/^https:\/\/script\.google\.com\/.+\/exec$/.test(LINK)) { go.href = LINK; go.hidden = false; }
-else text.textContent = "The portal link has not been added yet.";
-</script></body></html>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#151517);--ink:light-dark(#17181b,#f1f1f2);--mute:light-dark(#5b5d64,#b0b1b7);--line:light-dark(#d9dadd,#3a3b40);--soft:light-dark(#f1f1f2,#222327);--red:#b90f2a;--redt:light-dark(#b90f2a,#ff8593)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+header,main,footer{padding-inline:max(16px,calc((100vw - 1240px)/2))}
+header{background:var(--red);color:#fff;padding-top:20px}
+.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
+h1{font-size:clamp(28px,5vw,38px);line-height:1.05;margin:0;font-weight:700}
+h2{font-size:24px;line-height:1.2;margin:0}h3{font-size:18px;line-height:1.25;margin:0}
+.top p{margin:4px 0 0}
+label{display:grid;gap:4px;font-size:14px;font-weight:600}
+input,select,textarea,button{font:inherit;font-size:16px;color:var(--ink);border-radius:6px}
+input,select,textarea{width:100%;min-height:44px;padding:8px 10px;background:var(--bg);border:1px solid light-dark(#8b8d94,#74767e)}
+button{min-height:44px;padding:8px 16px;font-weight:600;border:1px solid light-dark(#8b8d94,#74767e);background:transparent;cursor:pointer}
+button.go{background:var(--red);border-color:var(--red);color:#fff}
+button:hover{background:var(--soft)}button.go:hover{background:#950a20}
+button:disabled{opacity:.6;cursor:default}
+:focus-visible{outline:3px solid light-dark(#17181b,#fff);outline-offset:2px}
+header :focus-visible{outline-color:#fff}
+nav{display:flex;gap:4px;margin-top:18px;overflow-x:auto}
+nav button{flex:none;border:0;color:#fff;border-radius:6px 6px 0 0;padding-inline:14px}
+nav button:hover{background:#950a20}
+nav button[aria-current=page]{background:var(--bg);color:var(--ink)}
+main{padding-block:24px 56px;min-height:60vh}
+.bar{display:grid;grid-template-columns:minmax(0,2fr) repeat(5,minmax(0,1fr));gap:12px;align-items:end}
+.head{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:18px}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.count{margin:18px 0 12px;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:16px}
+.card{border:1px solid var(--line);border-radius:8px;overflow:hidden;display:flex;flex-direction:column}
+.pic{background:var(--soft);padding:16px 24px 0}.pic svg{display:block;width:100%;height:auto;max-height:110px}
+.in{padding:14px 16px 16px;display:flex;flex-direction:column;gap:6px;flex:1}
+.in p{margin:0;font-size:15px;color:var(--mute)}.in .where{color:var(--ink);font-weight:600}
+.price{font-size:22px;font-weight:700;line-height:1.2}
+.in .acts{margin-top:auto;padding-top:8px}.in .acts button{flex:1 1 auto}
+.old{color:var(--redt);font-weight:600}
+.empty{padding:40px 16px;background:var(--soft);border-radius:8px;text-align:center}
+.row{display:flex;flex-wrap:wrap;gap:12px 20px;justify-content:space-between;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+.row p{margin:0;color:var(--mute)}
+section section+section,.figs+section{margin-top:36px}
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:0 0 36px}
+.figs div{border-top:3px solid var(--ink);padding-top:8px}.figs dt{font-size:15px;color:var(--mute)}.figs dd{margin:0;font-size:40px;line-height:1.1;font-weight:700}
+.dl{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr) 72px;gap:12px;align-items:center;padding:8px 0}
+.dl i{display:block;height:24px;background:var(--red);border-radius:3px;min-width:3px}.dl b{text-align:right}
+dialog{width:min(640px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;border:0;border-radius:10px;padding:22px;background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:#000a}
+form{display:grid;gap:14px}.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.err{color:var(--redt);margin:0;white-space:pre-line}
+#toast{position:fixed;inset:auto 16px 16px;margin:auto;width:fit-content;max-width:calc(100vw - 32px);background:#17181b;color:#fff;border:1px solid #74767e;border-radius:8px;padding:8px 8px 8px 16px;display:flex;gap:12px;align-items:center;min-height:52px}
+#toast button{color:#fff}#toast button:hover{background:#3a3b40}
+footer{padding-block:20px;background:var(--soft);display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center}footer p{margin:0;max-width:70ch}
+@media(max-width:900px){.bar{grid-template-columns:repeat(2,minmax(0,1fr))}.bar label:first-child{grid-column:1/-1}}
+@media(max-width:600px){.figs{grid-template-columns:repeat(2,minmax(0,1fr))}.dl{grid-template-columns:minmax(0,1fr) 60px}.dl i{grid-row:2}.dl div{grid-column:1/-1}.dl b{grid-row:1;grid-column:2}.top label{width:100%}}
+
+.pic{padding:12px 16px 0}.pic svg{max-height:72px}
+header:has(nav[hidden]){padding-bottom:20px}nav button[aria-current=page]:hover{background:var(--bg)}
+#login{max-width:420px;margin:24px auto}.check{display:flex;gap:10px;align-items:center;min-height:44px}.check input{width:20px;min-height:20px;height:20px}
+header button{color:#fff;border-color:#fff}header button:hover{background:#950a20}
+body.busy main,body.busy dialog{cursor:progress}
+</style></head><body>
+<header><div class="top"><div><h1 id="title">Dealer stock portal</h1><p id="me">Log in to see stock across the network</p></div>
+<div class="acts" id="tools" hidden><button id="refresh">Refresh</button><button id="out">Log out</button></div></div>
+<nav id="nav" aria-label="Main"></nav></header>
+<main>
+<section id="v-login"><form id="login"><h2>Enter your dealer code</h2><label>Dealer code<input id="code" required autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX"></label>
+<label class="check"><input type="checkbox" id="keep"><span>Remember me on this device</span></label><p class="err" id="el" role="alert"></p><button class="go">Open the portal</button><p>Each dealer has their own code. Please keep yours private.</p></form></section>
+<section id="v-network" hidden>
+<div class="bar"><label>Search<input id="q" type="search" placeholder="Model, colour, city, chassis"></label>
+<label>Model<select id="f-model"></select></label><label>Fuel<select id="f-fuel"></select></label><label>City<select id="f-city"></select></label>
+<label>Status<select id="f-status"><option value="">Any status</option><option>Available</option><option>Reserved</option></select></label>
+<label>Sort by<select id="sort"><option value="new">Newest first</option><option value="old">Longest in stock</option><option value="low">Lowest price</option><option value="high">Highest price</option></select></label></div>
+<div class="count"><strong id="n" role="status"></strong><button id="clear" hidden>Clear filters</button></div>
+<div class="grid" id="net"></div></section>
+<section id="v-mine" hidden><div class="head"><h2 id="mh"></h2><div class="acts"><button id="bulk">Paste from Excel</button><button class="go" id="add">Add vehicle</button></div></div><div class="grid" id="mine"></div></section>
+<section id="v-requests" hidden><section><h2>Dealers asking for your stock</h2><div id="rin"></div></section><section><h2>Vehicles you asked for</h2><div id="rout"></div></section></section>
+<section id="v-overview" hidden><dl class="figs" id="figs"></dl><section><h2>Vehicles held by each dealer</h2><div id="bars"></div></section><section><h2 id="sh"></h2><div id="slow"></div></section></section>
+</main>
+<dialog id="dv" aria-labelledby="dvh"><form id="fv"><h2 id="dvh"></h2><div class="two">
+<label>Model<input id="i-model" required maxlength="40" list="models"></label><label>Variant<input id="i-variant" maxlength="40"></label>
+<label>Fuel<select id="i-fuel"></select></label><label>Gearbox<select id="i-gear"></select></label>
+<label>Colour<input id="i-colour" required maxlength="40"></label><label>Year made<input id="i-year" type="number" required min="2000" max="2100"></label>
+<label>Last 6 of chassis number<input id="i-chassis" required maxlength="25"></label><label>Price in rupees (optional)<input id="i-price" type="number" min="1" step="1"></label></div><datalist id="models"></datalist>
+<p class="err" id="ev" role="alert"></p><div class="acts"><button class="go">Save vehicle</button><button type="button" data-close>Cancel</button></div></form></dialog>
+<dialog id="db" aria-labelledby="dbh"><form id="fb"><h2 id="dbh">Paste stock from Excel</h2>
+<p style="margin:0">Copy rows from your sheet with the columns in this order: model, variant, fuel, gearbox, colour, year, last 6 of chassis, price.</p>
+<label>Your rows<textarea id="i-bulk" rows="7" required></textarea></label><p class="err" id="eb" role="alert"></p>
+<div class="acts"><button class="go">Add these vehicles</button><button type="button" data-close>Cancel</button></div></form></dialog>
+<div id="toast" role="status" hidden><span></span><button>Undo</button></div>
+<script>{
+const LINK='https://script.google.com/macros/s/AKfycbyKPxUMEqE2haZbmW_57dOP5arIWA-X2s0OvrTc-MtWi0yYiV4WnwAAqGwzraLNHkXOrQ/exec';
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),KEY='dealer-stock-code';
+const C={white:'#f7f7f5',silver:'#b4b8bd',grey:'#63676d',gray:'#63676d',black:'#232427',red:'#c4202f',maroon:'#6d1a26',blue:'#24539b',orange:'#db6a1f',brown:'#6b4a35',beige:'#d3c4a4',green:'#3b6b4a',yellow:'#e3b81f',gold:'#b89a55'};
+const car=c=>{const f=C[Object.keys(C).find(k=>c.toLowerCase().includes(k))]||'#9a9da3',w=x=>`<circle cx="${x}" cy="62" r="14" fill="#1b1c1f"></circle><circle cx="${x}" cy="62" r="7.5" fill="#c9ccd1"></circle>`;return`<svg viewBox="0 0 200 80" aria-hidden="true"><path d="M4 76h192" stroke="#0004" stroke-width="4"></path><path d="M8 62V46q2-8 14-10l22-3 24-19q5-4 13-4h46q8 0 13 5l17 19 20 5q9 3 9 12v11z" fill="${f}" stroke="#777a80" stroke-width="1.5"></path><path d="M54 33l19-14q3-3 8-3h13v17zM100 16h26q6 0 9 3l12 14h-47z" fill="#33404d"></path>${w(46)+w(152)}</svg>`};
+let S=null,code='',view='network',edit=null,undo=null,timer,busy=false,last=0;
+const store=(k,v)=>{try{v===undefined?0:v?localStorage.setItem(k,v):localStorage.removeItem(k);return localStorage.getItem(k)}catch(e){return null}};
+const FAIL='Could not reach the stock list. Check your internet and try again.';
+const server=q=>self.google?.script?.run?new Promise((ok,no)=>google.script.run.withSuccessHandler(t=>ok(JSON.parse(t))).withFailureHandler(()=>no(new Error(FAIL))).api(JSON.stringify(q)))
+/* credentials:'omit' keeps the browser's Google accounts out of it. text/plain is needed because Google does not answer CORS preflight checks. */
+:fetch(LINK,{method:'POST',credentials:'omit',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(q)}).then(r=>r.json()).catch(()=>{throw new Error(FAIL)});
+const lock=b=>{busy=b;document.body.classList.toggle('busy',b);document.querySelectorAll('form .go,[data-a],#refresh').forEach(x=>{if(b){x.dataset.was=x.disabled?1:'';x.disabled=true}else if('was'in x.dataset){x.disabled=!!x.dataset.was;delete x.dataset.was}})};
+const send=async(q,box)=>{if(busy)return false;lock(true);if(box)box.textContent='';let r;try{r=await server({...q,code})}catch(e){r={error:e.message}}lock(false);
+if(r.error){if(r.login&&S)logout(r.error);else if(box)box.textContent=r.error;else say(r.error);return false}
+S=r;last=Date.now();draw();return true};
+const say=(t,back)=>{undo=back||null;$('toast').firstChild.textContent=t;$('toast').lastChild.hidden=!back;$('toast').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('toast').hidden=true,8000)};
+const logout=m=>{S=null;code='';store(KEY,'');document.querySelectorAll('dialog[open]').forEach(d=>d.close());$('login').reset();$('el').textContent=m||'';$('toast').hidden=true;draw()};
+const dl=id=>S.dealers.find(d=>d.id===id)||{name:'A dealer no longer listed',city:''},at=d=>[d.name,d.city].filter(Boolean).join(', '),pl=n=>n+(n===1?' vehicle':' vehicles'),name=v=>[v.model,v.variant].filter(Boolean).join(' ');
+const age=v=>`<span class="${v.days>S.old?'old':''}">${v.days?v.days+(v.days===1?' day':' days')+' in stock':'Added today'}</span>`;
+const card=(v,mine)=>{const asked=S.requests.some(r=>r.v===v.id&&r.from===S.me.id&&r.s==='Waiting');
+const act=mine?`<button data-a="edit">Edit</button>${v.status==='Reserved'?'<button data-a="free">Release</button>':''}<button data-a="sold">Mark sold</button>`:S.me.ho?'':v.d===S.me.id?'<button disabled>Your vehicle</button>':v.status==='Reserved'?`<button disabled>${v.by===S.me.id?'Reserved for you':'Reserved'}</button>`:asked?'<button disabled>Request sent</button>':'<button class="go" data-a="ask">Request vehicle</button>';
+return`<article class="card" data-id="${esc(v.id)}"><div class="pic">${car(v.colour)}</div><div class="in"><h3>${esc(name(v))}</h3>${v.price===''?'':`<span class="price">₹${esc(Number(v.price).toLocaleString('en-IN'))}</span>`}<p>${esc([v.colour,v.fuel,v.gear,v.year].join(', '))}</p><p>Chassis ending ${esc(v.chassis)}</p><p class="where">${mine?v.status==='Reserved'?'Reserved'+(v.by?' for '+esc(dl(v.by).name):''):'Available':esc(at(dl(v.d)))+(S.me.ho&&v.status==='Reserved'?', reserved':'')}</p><p>${age(v)}</p>${act?`<div class="acts">${act}</div>`:''}</div></article>`};
+const none=t=>`<p class="empty">${t}</p>`;
+const fill=(i,a,first)=>{const s=$(i),was=s.value;s.innerHTML=(first?`<option value="">${first}</option>`:'')+a.map(x=>`<option>${esc(x)}</option>`).join('');if(was&&a.includes(was))s.value=was};
+const uniq=a=>[...new Set(a.filter(Boolean).map(String))].sort();
+function net(){if(!S)return;const q=$('q').value.toLowerCase().split(/\s+/).filter(Boolean),f={model:$('f-model').value,fuel:$('f-fuel').value,status:$('f-status').value},ci=$('f-city').value;
+const L=S.vehicles.filter(v=>{const d=dl(v.d),t=[v.model,v.variant,v.fuel,v.gear,v.colour,v.year,v.chassis,d.name,d.city].join(' ').toLowerCase();return q.every(w=>t.includes(w))&&Object.entries(f).every(([k,x])=>!x||v[k]===x)&&(!ci||d.city===ci)});
+const p=(v,e)=>v.price===''?e:Number(v.price);
+L.sort({new:(a,b)=>a.days-b.days,old:(a,b)=>b.days-a.days,low:(a,b)=>p(a,1e12)-p(b,1e12),high:(a,b)=>p(b,-1)-p(a,-1)}[$('sort').value]);
+const k=new Set(L.map(v=>v.d)).size;$('n').textContent=pl(L.length)+(L.length?` at ${k} ${k===1?'dealer':'dealers'}`:'');
+$('clear').hidden=!(q.length||ci||Object.values(f).some(Boolean));$('net').innerHTML=L.map(v=>card(v)).join('')||none(S.vehicles.length?'No vehicle matches. Try fewer filters.':'No stock listed yet.')}
+function draw(){$('tools').hidden=!S;$('v-login').hidden=!!S;$('nav').hidden=!S;
+if(!S){for(const k of['network','mine','requests','overview'])$('v-'+k).hidden=true;for(const k of['net','mine','rin','rout','slow','bars'])$(k).innerHTML='';$('me').textContent='Log in to see stock across the network';return}
+$('title').textContent=S.title;$('me').textContent=at(S.me);
+const T=S.me.ho?[['network','Network stock'],['overview','Overview']]:[['network','Network stock'],['mine','My stock'],['requests','Requests']];if(!T.some(t=>t[0]===view))view='network';
+const w=S.requests.filter(r=>r.to===S.me.id&&r.s==='Waiting').length;
+$('nav').innerHTML=T.map(([k,t])=>`<button data-v="${k}"${k===view?' aria-current="page"':''}>${t}${k==='requests'&&w?` (${w})`:''}</button>`).join('');
+for(const k of['network','mine','requests','overview'])$('v-'+k).hidden=k!==view;
+const models=uniq(S.vehicles.map(v=>v.model));fill('f-model',models,'All models');fill('f-fuel',S.fuels,'All fuels');fill('f-city',uniq(S.dealers.map(d=>d.city)),'All cities');$('models').innerHTML=models.map(m=>`<option value="${esc(m)}"></option>`).join('');
+net();
+if(!S.me.ho){const L=S.vehicles.filter(v=>v.d===S.me.id).sort((a,b)=>a.days-b.days);$('mh').textContent=`${pl(L.length)} in your stock`;$('mine').innerHTML=L.map(v=>card(v,1)).join('')||none('No stock listed yet. Add a vehicle or paste rows from Excel.');
+const line=(r,inn)=>`<div class="row" data-id="${esc(r.id)}"><div><h3>${esc(r.text)}</h3><p>${inn?'Asked by':'From'} ${esc(at(dl(inn?r.from:r.to)))}</p></div>${inn&&r.s==='Waiting'?'<div class="acts"><button class="go" data-a="yes">Accept and reserve</button><button data-a="no">Decline</button></div>':`<strong>${r.s==='Waiting'?'Waiting for reply':esc(r.s)}</strong>`}</div>`;
+$('rin').innerHTML=S.requests.filter(r=>r.to===S.me.id).map(r=>line(r,1)).join('')||'<p>No requests yet.</p>';$('rout').innerHTML=S.requests.filter(r=>r.from===S.me.id).map(r=>line(r)).join('')||'<p>You have not requested any vehicles.</p>'}
+const slow=S.vehicles.filter(v=>v.days>S.old).sort((a,b)=>b.days-a.days),n=x=>S.vehicles.filter(v=>v.status===x).length;$('sh').textContent=`In stock for more than ${S.old} days`;
+$('figs').innerHTML=[['Vehicles in network',S.vehicles.length],['Available',n('Available')],['Reserved',n('Reserved')],[`Over ${S.old} days`,slow.length]].map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
+const c=S.dealers.map(d=>[d,S.vehicles.filter(v=>v.d===d.id).length]).sort((a,b)=>b[1]-a[1]),mx=Math.max(1,...c.map(x=>x[1]));
+$('bars').innerHTML=c.map(([d,k])=>`<div class="dl"><span>${esc(at(d))}</span><div><i style="width:${k/mx*100}%"></i></div><b>${k}</b></div>`).join('');
+$('slow').innerHTML=slow.map(v=>`<div class="row"><div><h3>${esc(name(v))}, ${esc(v.colour)}</h3><p>${esc(at(dl(v.d)))}</p></div><strong class="old">${v.days} days</strong></div>`).join('')||'<p>Nothing has been in stock that long.</p>'}
+$('login').onsubmit=async e=>{e.preventDefault();code=$('code').value;const keep=$('keep').checked;$('el').textContent='';view='network';if(await send({action:'load'},$('el'))){store(KEY,keep?code:'');$('login').reset()}};
+$('out').onclick=()=>logout();$('refresh').onclick=async()=>{if(await send({action:'load'}))say('Stock is up to date')};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S&&Date.now()-last>60000&&!document.querySelector('dialog[open]'))send({action:'load'})});
+$('nav').onclick=e=>{const b=e.target.closest('[data-v]');if(b){view=b.dataset.v;draw();$('nav').querySelector('[aria-current]').focus()}};
+for(const i of['q','f-model','f-fuel','f-city','f-status','sort'])$(i).addEventListener('input',net);
+$('clear').onclick=()=>{for(const i of['q','f-model','f-fuel','f-city','f-status'])$(i).value='';net();$('q').focus()};
+const K=['model','variant','fuel','gear','colour','year','chassis','price'];
+const open=v=>{edit=v?v.id:null;fill('i-fuel',S.fuels);fill('i-gear',S.gears);$('fv').reset();$('ev').textContent='';$('dvh').textContent=v?'Edit vehicle':'Add a vehicle';if(v)K.forEach(k=>$('i-'+k).value=v[k]);else $('i-year').value=new Date().getFullYear();$('dv').showModal()};
+$('add').onclick=()=>open();$('bulk').onclick=()=>{$('eb').textContent='';$('fb').reset();$('db').showModal()};
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+$('fv').onsubmit=async e=>{e.preventDefault();const o={};K.forEach(k=>o[k]=$('i-'+k).value);const id=edit;if(await send(id?{action:'edit',id,rows:[o]}:{action:'add',rows:[o]},$('ev'))){$('dv').close();say(id?'Vehicle updated':'Vehicle added. Every dealer can now see it.')}};
+$('fb').onsubmit=async e=>{e.preventDefault();const L=$('i-bulk').value.split(/\r?\n/).filter(l=>l.trim()).map(l=>l.split(l.includes('\t')?'\t':',').map(x=>x.trim()));if(L[0]&&/^model$/i.test(L[0][0]))L.shift();
+const wrong=L.findIndex(c=>c.length<7||c.length>8);if(wrong>=0)return $('eb').textContent=`Row ${wrong+1} has ${L[wrong].length} columns. It needs 7, or 8 with the price.`;
+if(await send({action:'add',rows:L.map(c=>Object.fromEntries(K.map((k,i)=>[k,c[i]||''])))},$('eb'))){$('db').close();say(pl(L.length)+' added')}};
+document.querySelector('main').onclick=async e=>{const b=e.target.closest('[data-a]');if(!b||busy)return;const a=b.dataset.a,id=b.closest('[data-id]').dataset.id;if(a==='edit')return open(S.vehicles.find(v=>v.id===id));
+if(await send({action:a,id}))say({ask:'Request sent',sold:'Marked sold and taken off the network',free:'Vehicle is available again',yes:'Accepted and reserved',no:'Request declined'}[a],a==='sold'?{action:'unsold',id}:null)};
+$('toast').lastChild.onclick=async()=>{const u=undo;$('toast').hidden=true;if(u&&await send(u))say('Back on the network')};
+draw();const saved=store(KEY);if(saved){code=saved;send({action:'load'},$('el'))}
+}</script></body></html>
